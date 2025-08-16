@@ -1,0 +1,4 @@
+echo opencv-python==4.12.0.88 > requirements.txt
+echo deepface==0.0.83 >> requirements.txt
+echo pygame==2.5.2 >> requirements.txt
+echo numpy==1.26.4 >> requirements.txt
