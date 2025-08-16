@@ -1,3 +1,7 @@
+Mood-Based Music System
+
+An AI-powered music recommendation system that enhances the driving experience by detecting user mood and automatically selecting suitable music from a saved library.
+
 Features
 
 Detects driver’s mood using facial expressions.
