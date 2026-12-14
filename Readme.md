@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 # MoodTune AI — Mood-Based Music Recommendation System
+=======
+Mood-Based Music System
+
+An AI-powered music recommendation system that enhances the driving experience by detecting user mood and automatically selecting suitable music from a saved library.
+
+Features
+>>>>>>> 81457c1624cf77d5976c050ac04a51ad5803d219
 
 Real-time facial emotion detection and adaptive music recommendation studio built with **Python**, **OpenCV**, **DeepFace**, **Pygame**, and **FastAPI**.
 
@@ -52,6 +60,7 @@ mood_based_music_changer/
    ```
    This starts the local server at `http://127.0.0.1:8000` and automatically opens the MoodTune AI web studio in your browser.
 
+<<<<<<< HEAD
    Optional flags:
    - `python main.py --camera` — start webcam capture immediately on launch
    - `python main.py --port 8080 --no-browser` — run on a custom port without opening a browser
@@ -62,3 +71,6 @@ mood_based_music_changer/
 ```bash
 python -m unittest discover -s tests -v
 ```
+=======
+NumPy (array & data handling)
+>>>>>>> 81457c1624cf77d5976c050ac04a51ad5803d219
