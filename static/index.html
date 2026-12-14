@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodTune AI — Facial Emotion Music Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-mood="energetic">
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>MoodTune <span class="accent-text">AI</span></h1>
+          <p class="subtitle">Real-Time Facial Emotion &amp; Adaptive Music Engine</p>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div class="status-pill" id="model-pill" title="DeepFace Emotion Model Status">
+          <span class="dot" id="model-dot"></span>
+          <span id="model-status-text">Model: Idle</span>
+        </div>
+        <div class="status-pill" id="camera-pill" title="OpenCV Webcam Status">
+          <span class="dot" id="camera-dot"></span>
+          <span id="camera-status-text">Camera: Off</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-toggle active" id="autodj-btn" type="button" title="Automatically switch playlists when your mood changes">
+          <span class="toggle-indicator"></span>
+          Auto-DJ: <strong id="autodj-label">ON</strong>
+        </button>
+        <button class="btn btn-primary" id="scan-btn" type="button">
+          Scan Mood &amp; Play
+        </button>
+        <button class="btn btn-icon" id="settings-open-btn" type="button" title="Settings &amp; Mood Mapping" aria-label="Open Settings">
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Studio -->
+    <main class="studio-grid">
+      <!-- Left Column: Vision & Emotion Telemetry -->
+      <section class="col-left">
+        <!-- Camera / Vision Viewport -->
+        <div class="card glass vision-card">
+          <div class="card-header">
+            <div>
+              <h2>Live Vision Feed</h2>
+              <span class="card-meta" id="vision-source-label">OpenCV + DeepFace</span>
+            </div>
+            <div class="face-badge" id="face-badge">No Face Locked</div>
+          </div>
+
+          <div class="video-frame-wrap">
+            <img id="video-feed" src="/api/video_frame" alt="Live webcam and emotion detection feed" />
+            <div class="video-overlay-banner hidden" id="camera-error-banner"></div>
+          </div>
+
+          <div class="vision-controls">
+            <button class="btn btn-accent" id="camera-toggle-btn" type="button">Open Camera</button>
+            <button class="btn btn-ghost" id="snapshot-btn" type="button">Snapshot</button>
+            <label class="btn btn-ghost upload-label" for="photo-upload-input">
+              Upload Photo
+              <input type="file" id="photo-upload-input" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div class="demo-strip">
+            <span class="card-meta" id="auto-workflow-hint">Click <strong>Open Camera</strong> to detect your facial expression in real time and play matching music automatically.</span>
+            <details class="demo-fallback">
+              <summary>No webcam? Camera-free fallback test</summary>
+              <div class="demo-chips" id="demo-chips">
+                <button class="chip" data-emotion="happy" type="button">😊 Happy</button>
+                <button class="chip" data-emotion="sad" type="button">😢 Sad</button>
+                <button class="chip" data-emotion="angry" type="button">😠 Angry</button>
+                <button class="chip" data-emotion="surprise" type="button">😲 Surprise</button>
+                <button class="chip" data-emotion="fear" type="button">😨 Fear</button>
+                <button class="chip" data-emotion="neutral" type="button">😐 Neutral</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Emotion Telemetry -->
+        <div class="card glass telemetry-card">
+          <div class="card-header">
+            <div>
+              <h2>Emotion Classification</h2>
+              <span class="card-meta" id="mood-description">Real-time smoothed inference</span>
+            </div>
+            <span class="cooldown-pill hidden" id="cooldown-pill">Cooldown 0s</span>
+          </div>
+
+          <div class="mood-hero">
+            <div class="mood-hero-left">
+              <div class="mood-emoji" id="mood-emoji">⚡</div>
+              <div>
+                <div class="detected-caption">Detected Expression</div>
+                <div class="detected-value">
+                  <span id="current-emotion">Neutral</span>
+                  <span class="arrow">→</span>
+                  <span class="accent-text" id="confirmed-mood">Energetic</span>
+                </div>
+              </div>
+            </div>
+            <div class="confidence-box">
+              <div class="confidence-num" id="confidence-pct">0%</div>
+              <div class="confidence-label">Confidence</div>
+            </div>
+          </div>
+
+          <div class="stability-row">
+            <div class="stability-labels">
+              <span>Mood Lock Stability</span>
+              <span id="stability-label">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="stability-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="emotion-bars" id="emotion-bars"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Audio Player + Queue / Library / Analytics -->
+      <section class="col-right">
+        <!-- Now Playing Card -->
+        <div class="card glass player-card">
+          <div class="now-playing-top">
+            <div class="album-art" id="album-art">
+              <img class="album-thumb hidden" id="album-thumb" alt="Track artwork" />
+              <div class="eq-bars" id="eq-bars">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="track-meta">
+              <div class="track-badges">
+                <span class="mood-tag" id="player-mood-tag">ENERGETIC</span>
+                <span class="source-badge hidden" id="player-source-badge">YT</span>
+                <span class="reason-tag" id="player-reason">Ready to play</span>
+              </div>
+              <h2 class="track-title" id="track-title">No Track Playing</h2>
+              <p class="track-artist" id="track-artist">Click Open Camera to detect your mood &amp; play matching music</p>
+            </div>
+
+            <div class="reaction-actions">
+              <button class="btn-reaction" id="like-current-btn" type="button" title="Like this track (boosts future recommendations)">♥</button>
+              <button class="btn-reaction" id="dislike-current-btn" type="button" title="Dislike this track (reduces recommendations)">✕</button>
+            </div>
+          </div>
+
+          <div class="yt-embed-wrap hidden" id="yt-embed-wrap">
+            <div class="yt-embed-bar">
+              <span>YouTube Music Stream</span>
+              <a class="yt-open-link" id="yt-open-link" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+            </div>
+            <div id="yt-player-host"></div>
+          </div>
+
+          <div class="seek-section">
+            <span class="time-text" id="time-elapsed">0:00</span>
+            <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.5" aria-label="Seek audio position" />
+            <span class="time-text" id="time-duration">0:00</span>
+          </div>
+
+          <div class="player-controls-row">
+            <div class="transport-left">
+              <button class="btn btn-icon-sm" id="shuffle-btn" type="button" title="Shuffle">⇄</button>
+              <button class="btn btn-icon-sm" id="repeat-btn" type="button" title="Repeat Mode">↻</button>
+            </div>
+
+            <div class="transport-center">
+              <button class="btn btn-icon-md" id="prev-btn" type="button" title="Previous Track">⏮</button>
+              <button class="btn btn-play-hero" id="play-pause-btn" type="button" title="Play / Pause">▶</button>
+              <button class="btn btn-icon-md" id="next-btn" type="button" title="Next Recommended Track">⏭</button>
+            </div>
+
+            <div class="volume-wrap">
+              <button class="btn btn-icon-sm" id="mute-btn" type="button" title="Mute / Unmute">🔊</button>
+              <input type="range" id="volume-slider" min="0" max="1" step="0.02" value="0.75" aria-label="Volume" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs Card: Up Next / Library / Insights -->
+        <div class="card glass tabs-card">
+          <div class="tabs-nav" role="tablist">
+            <button class="tab-btn active" data-tab="queue" type="button" role="tab">Up Next Queue</button>
+            <button class="tab-btn" data-tab="youtube" type="button" role="tab">YouTube Music</button>
+            <button class="tab-btn" data-tab="library" type="button" role="tab">Local Library</button>
+            <button class="tab-btn" data-tab="insights" type="button" role="tab">Mood Insights</button>
+          </div>
+
+          <!-- Tab 1: Queue -->
+          <div class="tab-panel active" id="tab-queue">
+            <div class="panel-subheader">
+              <span id="queue-subtitle">Personalized picks for Energetic mood</span>
+              <button class="btn btn-ghost btn-xs" id="refresh-queue-btn" type="button">Re-rank</button>
+            </div>
+            <div class="track-list" id="queue-list"></div>
+          </div>
+
+          <!-- Tab 2: YouTube Music Search & Mood Discovery -->
+          <div class="tab-panel" id="tab-youtube">
+            <form class="yt-search-bar" id="yt-search-form">
+              <input type="search" id="yt-search-input" placeholder="Search any song, artist, or vibe on YouTube Music..." required />
+              <select id="yt-search-mood" aria-label="Tag mood">
+                <option value="happy">Happy</option>
+                <option value="energetic">Energetic</option>
+                <option value="sad">Sad</option>
+                <option value="calm">Calm</option>
+              </select>
+              <button class="btn btn-accent btn-xs" type="submit">Search</button>
+            </form>
+            <div class="filter-chips yt-mood-chips" id="yt-mood-chips">
+              <button class="chip" data-yt-mood="happy" type="button">😊 Happy Picks</button>
+              <button class="chip" data-yt-mood="energetic" type="button">⚡ Energetic Picks</button>
+              <button class="chip" data-yt-mood="sad" type="button">🌧️ Sad Picks</button>
+              <button class="chip" data-yt-mood="calm" type="button">🌿 Calm &amp; Lo-Fi</button>
+            </div>
+            <div class="track-list" id="yt-results-list"></div>
+          </div>
+
+          <!-- Tab 2: Library -->
+          <div class="tab-panel" id="tab-library">
+            <div class="library-toolbar">
+              <div class="filter-chips" id="library-mood-filters"></div>
+              <div class="search-row">
+                <input type="search" id="library-search" placeholder="Search title, artist, mood..." />
+                <button class="btn btn-ghost btn-xs" id="rescan-btn" type="button">Rescan</button>
+              </div>
+            </div>
+
+            <form class="upload-bar" id="track-upload-form">
+              <select id="upload-mood-select" aria-label="Target mood folder">
+                <option value="happy">Happy</option>
+                <option value="energetic">Energetic</option>
+                <option value="sad">Sad</option>
+                <option value="calm">Calm</option>
+              </select>
+              <input type="file" id="track-upload-input" accept=".mp3,.wav,.ogg,.flac" required />
+              <button class="btn btn-accent btn-xs" type="submit">Add Track</button>
+            </form>
+
+            <div class="track-list" id="library-list"></div>
+          </div>
+
+          <!-- Tab 3: Mood Insights -->
+          <div class="tab-panel" id="tab-insights">
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <span class="kpi-val" id="kpi-detections">0</span>
+                <span class="kpi-lbl">Detections</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-val" id="kpi-plays">0</span>
+                <span class="kpi-lbl">Tracks Played</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-val" id="kpi-switches">0</span>
+                <span class="kpi-lbl">Mood Switches</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-val" id="kpi-top-mood">Energetic</span>
+                <span class="kpi-lbl">Dominant Mood</span>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <div class="chart-title">Real-Time Mood Confidence Timeline</div>
+              <canvas id="timeline-canvas" width="560" height="150"></canvas>
+            </div>
+
+            <div class="events-section">
+              <div class="chart-title">Recent Activity</div>
+              <div class="events-list" id="events-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h2>Engine Settings &amp; Emotion Mapping</h2>
+        <button class="btn btn-icon-sm" id="settings-close-btn" type="button">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <div class="form-grid">
+          <label class="field">
+            <span>Analysis Interval (sec)</span>
+            <input type="number" id="set-interval" min="0.4" max="5" step="0.2" value="1.0" />
+          </label>
+          <label class="field">
+            <span>Stability Window (frames)</span>
+            <input type="number" id="set-window" min="1" max="10" step="1" value="3" />
+          </label>
+          <label class="field">
+            <span>Switch Cooldown (sec)</span>
+            <input type="number" id="set-cooldown" min="2" max="120" step="1" value="15" />
+          </label>
+          <label class="field">
+            <span>Min Confidence (0.1–0.95)</span>
+            <input type="number" id="set-confidence" min="0.1" max="0.95" step="0.05" value="0.30" />
+          </label>
+          <label class="field">
+            <span>Music Source</span>
+            <select id="set-music-source">
+              <option value="hybrid">Hybrid (Local + YouTube Music)</option>
+              <option value="youtube">YouTube Music Only</option>
+              <option value="local">Local Library Only</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Face Detector</span>
+            <select id="set-detector">
+              <option value="auto">Auto (SSD + Haar + MTCNN)</option>
+              <option value="ssd">OpenCV SSD (Accurate)</option>
+              <option value="mtcnn">MTCNN (Deep Keypoints)</option>
+              <option value="opencv">Haar Cascade (Fastest)</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="set-calibration" checked />
+          <span>Calibrate facial expression sensitivity (reduces neutral bias)</span>
+        </label>
+
+        <h3>Facial Emotion → Music Mood Mapping</h3>
+        <div class="mapping-grid" id="mapping-grid"></div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="settings-cancel-btn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

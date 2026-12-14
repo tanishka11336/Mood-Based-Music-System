@@ -1,4 +1,11 @@
-echo opencv-python==4.12.0.88 > requirements.txt
-echo deepface==0.0.83 >> requirements.txt
-echo pygame==2.5.2 >> requirements.txt
-echo numpy==1.26.4 >> requirements.txt
+opencv-python>=4.8.0
+deepface>=0.0.79
+tensorflow>=2.10.0,<2.16.0
+pygame>=2.5.2
+numpy>=1.24.0,<2.0.0
+fastapi>=0.110.0
+uvicorn>=0.27.0
+websockets>=12.0
+pydantic>=2.0.0
+requests>=2.31.0
+ytmusicapi>=1.7.0

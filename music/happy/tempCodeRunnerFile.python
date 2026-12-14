@@ -1,0 +1,20 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import binom
+
+# Parameters
+n = 10     # number of trials
+p = 0.5    # probability of success
+
+# X-axis: number of successes (0 to n)
+x = np.arange(0, n+1)
+
+# Y-axis: probability of each outcome
+y = binom.pmf(x, n, p)  # pmf = probability mass function
+
+# Plot
+plt.bar(x, y)
+plt.title("Binomial Distribution (n=10, p=0.5)")
+plt.xlabel("Number of Successes")
+plt.ylabel("Probability")
+plt.show()
